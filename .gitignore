@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets: the bot token, service role key and GitHub token live here
+.env
+.env.*
+!.env.example
+
+# Runtime cache of the downloaded catalogues
+data/
+
+# Editors
+.vscode/
+.idea/
