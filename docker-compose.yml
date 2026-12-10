@@ -1,0 +1,18 @@
+# VPS / home server: `docker compose up -d --build`
+#
+# Docker restarts the container on boot (unless-stopped) and on crashes, so no
+# systemd unit is needed. Logs: docker compose logs -f
+services:
+  bot:
+    build: .
+    image: ryause-bot:latest
+    container_name: ryause-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    # No ports: the bot only makes outbound HTTPS connections.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

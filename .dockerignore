@@ -1,0 +1,12 @@
+# Keep the build context small and never ship secrets into the image.
+.venv/
+.git/
+.env
+.env.*
+!.env.example
+data/
+tests/
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/

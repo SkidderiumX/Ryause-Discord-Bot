@@ -1,0 +1,19 @@
+# Fly.io: `fly launch --no-deploy` (keep this file), then `fly secrets set ...`
+# and `fly deploy`. Change `app` if the name is taken.
+app = "ryause-bot"
+primary_region = "sin"
+
+kill_signal = "SIGINT"
+kill_timeout = 20
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  CATALOGUE_TTL = "300"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

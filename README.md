@@ -119,10 +119,16 @@ docker build -t ryause-bot .
 docker run --env-file .env ryause-bot
 ```
 
-Any host that keeps a process alive works (Railway, Fly.io, Render, a VPS). Set the
-same variables in the dashboard; `DISCORD_TOKEN`, `SUPABASE_URL`,
-`SUPABASE_SERVICE_KEY` are required. The bot needs no inbound port and no disk
-beyond its catalogue cache.
+Or, on a VPS or home server, with automatic restarts:
+
+```sh
+docker compose up -d --build
+```
+
+Any host that keeps a process alive works (Railway, Fly.io, a VPS, Oracle Cloud
+Always Free). [`HOSTING.md`](HOSTING.md) walks through each option and lists what
+to watch out for. `DISCORD_TOKEN`, `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` are
+required. The bot needs no inbound port and no disk beyond its catalogue cache.
 
 ## Configuration reference
 
