@@ -183,3 +183,5 @@ index parsing and the slash-command tree. No network or token required.
 | `GitHub rejected the request: 403` | Token lacks Contents / Pull requests write, or is expired. |
 | `Storage upload failed: 400` | File over 256 KiB, or the bucket is missing — re-run `schema.sql`. |
 | Download button says the link expired | Signed URLs last 15 minutes; press Download again. |
+#### SkidderiumX's Brain Share
+ Just Take EVERYTHING U WANT :3
