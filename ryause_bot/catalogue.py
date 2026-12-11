@@ -28,6 +28,19 @@ TIMEOUT = 20
 MAX_INDEX_BYTES = 1024 * 1024
 MAX_PROFILE_BYTES = 256 * 1024
 
+#: Typing one of these as ``query`` means "do not filter".
+ALL_ALIASES = {"all", "everything", "any", "*"}
+
+
+def normalise_query(value: str | None) -> str | None:
+    """Return ``None`` for an empty query or one of the ``all`` aliases."""
+    if value is None:
+        return None
+    text = value.strip()
+    if not text or text.lower() in ALL_ALIASES:
+        return None
+    return text
+
 
 class CatalogueError(RuntimeError):
     pass
@@ -155,11 +168,12 @@ class Catalogue:
                 )
         return data
 
-    def search(self, query: str | None, limit: int = 40) -> list[RemoteProfile]:
+    def search(self, query: str | None, limit: int | None = None) -> list[RemoteProfile]:
         entries = self._index.profiles if self._index else []
-        if not query:
-            return entries[:limit]
-        needle = query.strip().lower()
+        needle = normalise_query(query)
+        if needle is None:
+            return entries if limit is None else entries[:limit]
+        needle = needle.lower()
         hits = [
             entry
             for entry in entries
@@ -168,7 +182,7 @@ class Catalogue:
             or needle in entry.description.lower()
             or needle in entry.file.lower()
         ]
-        return hits[:limit]
+        return hits if limit is None else hits[:limit]
 
     # ------------------------------------------------------------------- network
     def _fetch_text(self, path: str, limit: int) -> str:
@@ -222,9 +236,10 @@ class Catalogue:
 
 
 def filter_entries(entries: Iterable[RemoteProfile], query: str | None) -> list[RemoteProfile]:
-    if not query:
+    needle = normalise_query(query)
+    if needle is None:
         return list(entries)
-    needle = query.lower()
+    needle = needle.lower()
     return [
         entry
         for entry in entries

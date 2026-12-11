@@ -10,7 +10,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from .. import embeds
-from ..catalogue import CatalogueError
+from ..catalogue import CatalogueError, normalise_query
 from ..ui import CatalogueView
 
 log = logging.getLogger(__name__)
@@ -29,12 +29,12 @@ class CatalogueCog(commands.Cog):
         self.bot = bot
 
     @group.command(name="official", description="Browse the official Ryause profiles")
-    @app_commands.describe(query="Optional text search")
+    @app_commands.describe(query="Text to search for, or 'all' to show every profile")
     async def official(self, interaction: discord.Interaction, query: str | None = None) -> None:
         await self._browse(interaction, "official", query, force=False)
 
     @group.command(name="community", description="Browse profiles uploaded by the community")
-    @app_commands.describe(query="Optional text search")
+    @app_commands.describe(query="Text to search for, or 'all' to show every profile")
     async def community(self, interaction: discord.Interaction, query: str | None = None) -> None:
         await self._browse(interaction, "community", query, force=False)
 
@@ -68,6 +68,7 @@ class CatalogueCog(commands.Cog):
     ) -> None:
         await interaction.response.defer()
         catalogue = self.bot.catalogues[key]  # type: ignore[attr-defined]
+        query = normalise_query(query)
 
         try:
             index = await catalogue.index(force=force)

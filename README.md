@@ -27,6 +27,11 @@ profiles community   browse community profiles
 profiles refresh     re-download an index.json from GitHub
 ```
 
+Passing `query:all` (or `*`, `everything`) to `/profiles official`,
+`/profiles community` or `/usercontent list` skips the text filter and shows the
+whole catalogue, page by page. Without it, `query:` is a normal substring search
+over titles, authors and descriptions.
+
 ## How it fits together
 
 ```

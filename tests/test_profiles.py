@@ -6,7 +6,7 @@ import hashlib
 import json
 import unittest
 
-from ryause_bot.catalogue import _parse
+from ryause_bot.catalogue import Catalogue, _parse, normalise_query
 from ryause_bot.profiles import (
     MAX_BYTES,
     ProfileError,
@@ -131,6 +131,52 @@ class FilterSanitising(unittest.TestCase):
         self.assertEqual(_sanitise("kill aura"), "kill aura")
         self.assertEqual(_sanitise("a,b(c)"), "abc")
         self.assertEqual(_sanitise("***"), "%")
+
+
+class QueryAliases(unittest.TestCase):
+    def test_all_and_friends_mean_no_filter(self):
+        for value in ["all", "ALL", "  All  ", "*", "everything", "any", "", "   ", None]:
+            self.assertIsNone(normalise_query(value), value)
+
+    def test_real_queries_are_kept(self):
+        self.assertEqual(normalise_query("alpha"), "alpha")
+        self.assertEqual(normalise_query(" kill aura "), "kill aura")
+        self.assertEqual(normalise_query("alloy"), "alloy")
+
+
+class CatalogueSearch(unittest.TestCase):
+    def build(self) -> Catalogue:
+        catalogue = Catalogue("SkidderiumX/Ryause-Official-Profiles")
+        catalogue._index = _parse(
+            json.dumps(
+                {
+                    "profiles": [
+                        {"file": "Alpha", "title": "Alpha", "author": "hb", "description": "closet"},
+                        {"file": "Beta", "title": "Beta", "author": "ryause", "description": "blatant"},
+                    ]
+                }
+            )
+        )
+        return catalogue
+
+    def test_all_returns_every_entry(self):
+        catalogue = self.build()
+        for query in ["all", "ALL", "*", "everything", None, ""]:
+            self.assertEqual(len(catalogue.search(query)), 2, query)
+
+    def test_search_still_filters(self):
+        catalogue = self.build()
+        self.assertEqual([entry.file for entry in catalogue.search("alpha")], ["Alpha"])
+        self.assertEqual([entry.file for entry in catalogue.search("blatant")], ["Beta"])
+        self.assertEqual(catalogue.search("nothing"), [])
+
+    def test_no_cap_by_default(self):
+        catalogue = Catalogue("SkidderiumX/Ryause-Official-Profiles")
+        catalogue._index = _parse(
+            json.dumps({"profiles": [{"file": f"p{i}", "title": f"p{i}"} for i in range(60)]})
+        )
+        self.assertEqual(len(catalogue.search("all")), 60)
+        self.assertEqual(len(catalogue.search("all", limit=10)), 10)
 
 
 if __name__ == "__main__":

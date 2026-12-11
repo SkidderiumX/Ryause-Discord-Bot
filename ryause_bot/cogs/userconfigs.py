@@ -11,6 +11,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from .. import embeds
+from ..catalogue import normalise_query
 from ..github import GitHubError
 from ..profiles import ProfileError, slugify, valid_name, validate
 from ..store import SlugTaken
@@ -189,7 +190,7 @@ class UserConfigs(commands.Cog):
         sort="Order of the list",
         author="Only show configs from this member",
         status="Review status (staff only)",
-        query="Search titles, authors and descriptions",
+        query="Search titles, authors and descriptions, or 'all' for everything",
     )
     @app_commands.choices(sort=SORT_CHOICES, status=STATUS_CHOICES)
     async def list_configs(
@@ -201,6 +202,7 @@ class UserConfigs(commands.Cog):
         query: str | None = None,
     ) -> None:
         await interaction.response.defer()
+        query = normalise_query(query)
         staff = self.bot.is_staff(interaction.user)
         status_value = status.value if status and staff else "approved"
         if status_value == "all":
