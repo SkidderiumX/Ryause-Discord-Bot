@@ -61,7 +61,7 @@ class PagedView(discord.ui.View):
         self.page += 1
         await self.show(interaction)
 
-    @discord.ui.button(emoji="⟳", style=discord.ButtonStyle.primary, row=0)
+    @discord.ui.button(label="Refresh", emoji="🔄", style=discord.ButtonStyle.primary, row=0)
     async def refresh(self, interaction: discord.Interaction, _: discord.ui.Button):
         await self.show(interaction)
 
