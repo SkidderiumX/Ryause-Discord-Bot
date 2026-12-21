@@ -31,7 +31,7 @@ environment variables (never in git).
 You already have this working. To make it survive reboots:
 
 ```powershell
-$dir = "C:\Users\dinhv\IdeaProjects\OpenB4\Ryause Discord Bot"
+$dir = "C:\Users\dinhv\IdeaProjects\Ryause\Ryause Discord Bot"
 
 $action  = New-ScheduledTaskAction -Execute "powershell.exe" `
     -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\run.ps1`""
